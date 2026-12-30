@@ -16,16 +16,24 @@ export type Project = {
   href?: string
   img: string
   desc: string
-  /** Optional key selecting a live component preview instead of an image. */
-  visual?: "booking-chat"
+  /** Optional screenshot shown in dark mode. */
+  imgDark?: string
+  /** Optional phone screenshots, shown in front of the laptop. */
+  phone?: { light: string; dark: string }
+  /** Slug of the case study this project links to, if there is one. */
+  caseStudy?: string
 }
 
 export type ExperienceItem = {
   company: string
+  /** Optional public site, linked from the role. */
+  href?: string
   role: string
   period: string
   /** Optional context line rendered under the company (e.g. engagement note). */
   note?: string
+  /** Optional intro paragraph rendered under the company, above the pillars. */
+  summary?: string
   pillars?: string[]
   highlights: string[]
   tech?: string[]
@@ -41,8 +49,8 @@ export type SkillGroup = {
 
 export const PROFILE = {
   name: "Bigya Tuladhar",
-  shortTitle: "Senior Full-Stack & Cloud Engineer",
-  tagline: "Senior Full-Stack & Cloud Engineer · AWS Serverless · Generative AI & RAG",
+  shortTitle: "Senior Engineer",
+  tagline: "Senior Engineer · Full Stack, AWS and AI",
   availability: "Available for senior roles & consulting",
   email: "bigyatuladhar07@gmail.com",
   phone: "+977 9818372334",
@@ -52,7 +60,7 @@ export const PROFILE = {
   resumeUrl: "/Bigya_Tuladhar_CV.pdf",
   siteUrl: "https://bigya.com.np",
   summary:
-    "Senior full-stack and cloud engineer with 8+ years of experience, currently the sole owner of the AI platform at Nova Dynamic Media, a live-events company. I care about reliability under real pressure over features that only work in a demo, and I've led development teams of 3 to 8 people while staying hands-on with architecture and code rather than stepping back into pure management.",
+    "Senior engineer at Memories Labs with 8+ years of experience, previously the sole owner of the AI platform at Nova Dynamic Media, a live-events company. I care about reliability under real pressure over features that only work in a demo, and I've led development teams of 3 to 8 people while staying hands-on with architecture and code rather than stepping back into pure management.",
   heroParagraph:
     "I build agentic workflows, RAG systems, and AI‑powered assistants for live enterprise events — alongside ultra‑low‑latency streaming and real‑time interaction at scale. 8+ years across the full stack, with a track record of cutting AWS costs 40% while improving performance.",
 } as const
@@ -61,9 +69,9 @@ export const PROFILE = {
 
 export const META = {
   title:
-    "Bigya Tuladhar — Senior Full-Stack & Cloud Engineer | AWS Serverless | Generative AI & RAG",
+    "Bigya Tuladhar | Senior Engineer: Full Stack, AWS and AI",
   description:
-    "I build agentic workflows, RAG systems and AI-powered assistants for live enterprise events — plus ultra-low-latency streaming, real-time interaction at scale, and 50–60% AWS cost optimization. 8+ years across the full stack.",
+    "Senior engineer with 8+ years across the full stack. I build live event platforms, AI agents and RAG systems, video and design editors, and the AWS infrastructure under them.",
   knowsAbout: [
     "Agentic Workflows",
     "RAG",
@@ -76,42 +84,26 @@ export const META = {
   ],
 } as const
 
-/* -------------------------------------------------------------------- stats */
-
-export const STATS: { value: string; label: string }[] = [
-  { value: "~40%", label: "AWS cost reduction" },
-  { value: "50K+", label: "concurrent viewers" },
-  { value: "50+", label: "live productions" },
-]
-
-export const HERO_CHIPS = [
-  "Cloud Architecture",
-  "Real‑Time Systems",
-  "Agentic Workflows & RAG",
-  "AWS Cost Optimization",
-  "CI/CD & DevOps",
-]
-
 /* ------------------------------------------------------------------- skills */
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     title: "Languages & Frontend",
     accent: "fuchsia",
-    items: ["JavaScript", "TypeScript", "Python", "React", "Vue", "Next.js", "Tailwind", "Flutter", "jQuery"],
+    items: ["TypeScript", "JavaScript", "Python", "React", "Next.js", "Vue", "Vite", "Tailwind", "Flutter", "IMG.LY CE.SDK", "jQuery"],
   },
   {
     title: "Backend & APIs",
     accent: "purple",
-    items: ["Node.js", "NestJS", "Express", "FastAPI", "GraphQL", "Serverless", "REST", "WebSockets", "PHP"],
+    items: ["Node.js", "Bun", "NestJS", "Express", "FastAPI", "GraphQL", "REST", "WebSockets", "Supabase Edge Functions", "Serverless", "PHP", "Laravel"],
   },
   {
     title: "Data & Storage",
     accent: "amber",
-    items: ["PostgreSQL", "MongoDB", "MySQL", "DynamoDB", "Redis", "Valkey", "ElastiCache", "IndexedDB"],
+    items: ["PostgreSQL", "Supabase", "Row-Level Security", "MongoDB", "MySQL", "DynamoDB", "Redis", "Valkey", "ElastiCache", "IndexedDB"],
   },
   {
-    title: "DevOps & IaC",
+    title: "DevOps & Testing",
     accent: "rose",
     items: [
       "AWS CDK",
@@ -122,6 +114,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "GitHub Actions",
       "Docker",
       "Jenkins",
+      "Playwright",
+      "Vitest",
       "K6 / JMeter",
     ],
   },
@@ -183,11 +177,11 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const AI_HIGHLIGHT = {
   summary:
-    "RAG and agentic workflows on AWS Bedrock, with real-time interaction on AppSync. Every answer is grounded in real event data, autonomous agents reason over live metrics and audience questions, and thousands of attendees stay in sync at once. I own it end to end, from the vector knowledge base and the moderator copilot to the summarization and reporting pipeline.",
+    "RAG and agentic workflows on AWS Bedrock, with real-time interaction on AppSync. Every answer is grounded in real event data, autonomous agents reason over live metrics and audience questions, and thousands of attendees stay in sync at once. I owned it end to end, from the vector knowledge base and the moderator copilot to the summarization and reporting pipeline.",
   points: [
     "RAG system on AWS Bedrock grounding answers in event data",
     "Agentic workflow for querying live metrics in plain language",
-    "QnA grouping and AI report generation, now on Amazon Bedrock AgentCore (building)",
+    "QnA grouping and AI report generation, on Amazon Bedrock AgentCore",
     "Moderator copilot generating and answering audience questions live",
     "Live and post-event chatbots plus livestream summarization",
     "AWS AppSync + GraphQL real-time Q&A, polls, surveys, and quizzes",
@@ -195,36 +189,53 @@ export const AI_HIGHLIGHT = {
   ],
 } as const
 
-/* Breadth, shown beside the summary so the page reads as a broad engineer, not
- * an AI-only specialist. These are domains, not the Nova work specifically. */
-export const DOMAINS = [
-  "Full-stack web — React, Next.js, Node, NestJS",
-  "Cloud architecture on AWS, serverless-first",
-  "DevOps and infrastructure as code",
-  "Generative AI — RAG, agents, Bedrock",
-  "Real-time systems and live streaming",
-  "Data and telemetry pipelines",
-] as const
-
 /* Framing for the career-highlight section: the hardest, most involved thing
  * built, described by what it is, not where. Leads with agents. */
 export const HIGHLIGHT_LEAD =
-  "The hardest and most involved work I have built: a production AI platform for live enterprise events — RAG copilots, agentic workflows, and real-time interaction, owned end to end. It is one part of what I do, not the whole of it."
+  "A production AI platform for live enterprise events: RAG copilots, agentic workflows and real-time interaction, owned end to end."
 
 /* --------------------------------------------------------------- experience */
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
+    company: "Memories Labs",
+    href: "https://memories.net/",
+    role: "Senior Engineer",
+    period: "Oct 2026 – Present · Remote",
+    summary:
+      "I'm a senior engineer at Memories Labs, working on Memories (Tribute), where families and funeral homes create memorials, memory books, video tributes, and printed service materials. I build the editing experience and the paid features around it, and I protect the personal media and accounts behind them, using React, TypeScript, IMG.LY CE.SDK, Supabase, and AWS.",
+    pillars: ["Design & Video Editors", "Application & Cloud Security", "CI & Automated Testing"],
+    highlights: [
+      "Expanded the video tribute and design editors with custom transitions, audio controls, automatic photo correction, and faster print‑ready PDF export.",
+      "Redesigned the family dashboard and online Memory Book, and built paid downloads with watermarked previews.",
+      "Resolved penetration test and security review findings across Supabase and AWS to protect private media, accounts, and paid features.",
+      "Added end‑to‑end tests to GitHub CI and cut test time by ~60% by running them in parallel across multiple workers.",
+      "Direct separate AI agents for planning, coding, review, security checks, and browser testing.",
+    ],
+    tech: [
+      "React",
+      "Vite",
+      "TypeScript",
+      "Bun",
+      "Supabase",
+      "PostgreSQL",
+      "IMG.LY CE.SDK",
+      "AWS",
+      "GitHub Actions",
+      "Playwright",
+    ],
+  },
+  {
     company: "Nova Dynamic Media",
     role: "Senior Full-Stack & Cloud Engineer",
-    period: "Feb 2022 – Present · Hong Kong (Remote)",
-    note: "Engaged via Swivt Technologies through Dec 2024; joined Nova full‑time Jan 2024.",
+    period: "Feb 2022 – Oct 2026 · Hong Kong (Remote)",
+    note: "Engaged via Swivt Technologies through Dec 2024; joined Nova full‑time Jan 2025.",
     pillars: ["Agentic Workflows & RAG", "Real‑Time Interaction at Scale", "AWS Cost Optimization"],
     highlights: [
       "Sole owner of the AI platform: a production RAG system on AWS Bedrock (S3 Vectors, hierarchical chunking, semantic search) powering a live moderator copilot and post‑event AI assistants with source‑backed answers.",
-      "Own the agentic AI layer end to end — a natural‑language event‑metrics agent (query generation, validation, reasoning steps), automated QnA grouping, and AI report generation — now running on Amazon Bedrock AgentCore with infrastructure provisioned via Terraform.",
+      "Owned the agentic AI layer end to end: a natural‑language event‑metrics agent (query generation, validation, reasoning steps), automated QnA grouping, and AI report generation, running on Amazon Bedrock AgentCore with infrastructure provisioned via Terraform.",
       "Cut throttling failures 60–70% under burst load with cross‑region Bedrock inference failover and exponential backoff, keeping the live copilot responsive at peak.",
-      "Real‑time audience interaction (live Q&A with upvoting and direct replies, speaker teleprompter, polls, surveys, quizzes, synchronized slideshows) built on AWS AppSync + GraphQL + DynamoDB — migrated from the older IoT Core/MQTT setup for better scale. 50+ productions.",
+      "Real‑time audience interaction (live Q&A with upvoting and direct replies, speaker teleprompter, polls, surveys, quizzes, synchronized slideshows) built on AWS AppSync + GraphQL + DynamoDB, migrated from the older IoT Core/MQTT setup for better scale. 50+ productions.",
       "Live AI chatbot for audiences + a post‑event AI chatbot for asking about the presentation, on the same RAG system.",
       "Livestream summarization and AI‑driven insight reporting.",
       "Created Mission Control, a unified moderator dashboard.",
@@ -266,11 +277,11 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     company: "Tissha Cosmetics",
-    role: "Co-Founder",
+    role: "Technical Consultant",
     period: "Dec 2025 – Present · Remote",
     pillars: ["E‑commerce from the ground up", "Infrastructure & Architecture", "Team Leadership"],
     highlights: [
-      "Co-founded a cosmetics e‑commerce company from the ground up, driving the platform from concept to production.",
+      "Built the e‑commerce platform for a cosmetics company from the ground up, from concept to production.",
       "Lead a team of 3 engineers across product and infrastructure.",
       "Set up VPS servers, system infrastructure, and platform architecture.",
     ],
@@ -282,7 +293,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "2024 · Remote",
     pillars: ["Payments & Wallet", "Game Integrations", "Reconciliation"],
     highlights: [
-      "Integrated third‑party game provider APIs — session management, webhook callbacks, and real‑time balance updates.",
+      "Integrated third‑party game provider APIs: session management, webhook callbacks, and real‑time balance updates.",
       "Built a secure Stripe wallet system in NestJS for deposits, payouts, and reconciliation.",
       "Bonus and points system based on gaming performance.",
       "Built internal dashboards for game telemetry, payouts, and incident tracking.",
@@ -304,7 +315,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     company: "Swivt Technologies",
     role: "Senior Full‑Stack Developer · Web Team Lead",
-    period: "Jan 2022 – Dec 2023 · Lalitpur, Nepal",
+    period: "Jan 2022 – Dec 2024 · Lalitpur, Nepal",
     note: "Agency role; primary engagement was leading the Nova Dynamic Media platform (above).",
     pillars: ["Custom CMS Platform", "E‑commerce & Booking", "Team Leadership"],
     highlights: [
@@ -374,16 +385,31 @@ export const EDUCATION = {
 
 export const PROJECTS: Project[] = [
   {
+    name: "Memories",
+    href: "https://memories.net/",
+    img: "/memories-home.webp",
+    desc: "Video tributes, memory books and print materials for families and funeral homes.",
+  },
+  {
+    name: "My Burn Journal",
+    href: "https://burn-journal.bigya.com.np",
+    img: "/burn-journal-light.webp",
+    imgDark: "/burn-journal-dark.webp",
+    phone: { light: "/burn-journal-phone-light.webp", dark: "/burn-journal-phone-dark.webp" },
+    caseStudy: "my-burn-journal",
+    desc: "Interval timer with a workout, weight and food journal.",
+  },
+  {
     name: "Nova Dynamic Media",
     href: "https://www.novaweb.live/",
     img: "/nova-dynamic-media-dashboard.webp",
-    desc: "Enterprise livestreaming platform with AI analytics",
+    desc: "Live event streaming with AI assistants.",
   },
   {
     name: "Tissha Cosmetics",
     href: "https://tissha.com/",
     img: "/tissha-homepage.png",
-    desc: "Cosmetics e‑commerce platform I co-founded and built from the ground up.",
+    desc: "Cosmetics e‑commerce platform I built from the ground up.",
   },
   {
     name: "Upaya Business Solution",
@@ -401,6 +427,7 @@ export const PROJECTS: Project[] = [
     name: "AI Booking Assistant",
     href: "https://github.com/HazeBigya/AI-Booking-Assistant",
     img: "/ai-booking-assistant.png",
+    caseStudy: "ai-booking-assistant",
     desc: "AI receptionist that books by chat or voice, grounded in a real schedule.",
   },
   {
@@ -419,7 +446,7 @@ export const PROJECTS: Project[] = [
     name: "Upaya",
     href: "https://upaya.com.np/",
     img: "/upaya-website.webp",
-    desc: "Core web platform and integrations",
+    desc: "Logistics platform for parcel delivery.",
   },
   {
     name: "WorkItPT",
@@ -462,12 +489,12 @@ export const PROJECTS: Project[] = [
 /* Curated showcase for the home Projects section (order matters). The full list
  * above still powers the /projects page. */
 const HOME_PROJECT_NAMES = [
+  "Memories",
+  "My Burn Journal",
   "Nova Dynamic Media",
   "Tissha Cosmetics",
-  "Upaya",
   "AI Booking Assistant",
-  "Upaya Business Solution",
-  "Bitsky.bet",
+  "Upaya",
 ]
 export const HOME_PROJECTS: Project[] = HOME_PROJECT_NAMES.map(
   (n) => PROJECTS.find((p) => p.name === n)!,

@@ -1,8 +1,8 @@
 import { useParams } from "react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Sparkles, X } from "lucide-react";
-import { BackgroundFX } from "../../components/background-fx";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { SiteHeader } from "../../components/site-header";
+import { SiteFooter } from "../../components/site-footer";
 import { FlowDiagram } from "../../components/flow-diagram";
 import { getCaseStudy } from "../../lib/case-studies";
 import { seo, SITE_URL, SITE_NAME } from "../../lib/seo";
@@ -15,8 +15,8 @@ export function meta({ params }: { params: { slug?: string } }) {
   const path = `/case-studies/${study.slug}`;
   return [
     ...seo({
-      title: `${study.title} · Case Study — Bigya Tuladhar`,
-      description: study.tagline + " — " + study.problem.slice(0, 150),
+      title: `${study.title} · Case Study | Bigya Tuladhar`,
+      description: study.tagline + ". " + study.problem.slice(0, 150),
       path,
       type: "article",
     }),
@@ -45,11 +45,11 @@ export default function CaseStudyDetail() {
 
   if (!study) {
     return (
-      <div className="relative min-h-screen overflow-clip bg-background text-foreground">
+      <div className="relative min-h-[100dvh] overflow-clip text-foreground">
         <SiteHeader />
-        <div className="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center gap-4 px-6 text-center">
+        <div className="mx-auto flex min-h-[100dvh] max-w-4xl flex-col items-center justify-center gap-4 px-6 text-center">
           <h1 className="text-2xl font-semibold">{"Case study not found"}</h1>
-          <a href="/case-studies" className="text-brand hover:underline">
+          <a href="/case-studies" className="link">
             {"← All case studies"}
           </a>
         </div>
@@ -65,76 +65,58 @@ export default function CaseStudyDetail() {
   } as const;
 
   return (
-    <div className="relative min-h-screen overflow-clip bg-background text-foreground antialiased scroll-smooth">
-      <BackgroundFX />
+    <div className="relative min-h-[100dvh] overflow-clip text-foreground antialiased scroll-smooth">
       <SiteHeader />
 
-      <main className="relative">
+      <main id="main" className="relative">
         {/* HERO */}
         <section className="relative pt-28 md:pt-36">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-10 h-72 w-72 rounded-full opacity-25 blur-3xl"
-            style={{ background: "var(--brand)" }}
-          />
-          <div className="mx-auto max-w-4xl px-6">
+          <div className="mx-auto max-w-4xl px-5 md:px-8">
             <a href="/case-studies" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" />
               {"All case studies"}
             </a>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 font-num text-xs text-muted-foreground">
-              {study.duration && <span>{study.duration}</span>}
-              {study.role && <span className="text-muted-foreground">·</span>}
-              {study.role && <span>{study.role}</span>}
-            </div>
+            <p className="mt-8 text-muted-foreground">{[study.duration, study.role].filter(Boolean).join(", ")}</p>
 
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{study.title}</h1>
+            <h1 className="mt-3 text-4xl sm:text-6xl">{study.title}</h1>
             <p className="mt-4 text-lg text-muted-foreground">{study.tagline}</p>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {study.stack.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs text-muted-foreground"
-                  style={{ boxShadow: "none" }}
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">{study.stack.join(", ")}</p>
 
             {study.demoHref && (
               <a
                 href={study.demoHref}
-                className="group mt-6 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-brand-foreground"
-                style={{ background: "var(--brand)" }}
+                className="btn btn-brand group mt-8"
               >
-                <Sparkles className="h-4 w-4" />
                 {study.demoLabel ?? "Try the live demo"}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
             )}
 
-            <div
-              className="mt-8 h-1 w-full rounded-full"
-              style={{ background: `linear-gradient(90deg, var(--brand), transparent)` }}
-            />
           </div>
         </section>
 
+        {study.cover && (
+          <div className="mx-auto mt-12 max-w-5xl px-5 md:px-8">
+            <img src={study.cover.light} alt={study.cover.alt} className={`lit w-full rounded-[28px] ${study.cover.dark ? "dark:hidden" : ""}`} />
+            {study.cover.dark && <img src={study.cover.dark} alt={study.cover.alt} className="lit hidden w-full rounded-[28px] dark:block" />}
+          </div>
+        )}
+
         {/* RESULTS up top — the payoff first */}
         <section className="relative mt-12">
-          <div className="mx-auto max-w-4xl px-6">
-            <motion.div {...reveal} className="grid gap-4 sm:grid-cols-3">
-              {study.results.map((r) => (
-                <div key={r.metric} className="rounded-2xl border border-hairline bg-surface p-5">
-                  <div className="text-2xl font-bold" style={{ color: "var(--brand)" }}>
-                    {r.value}
+          <div className="mx-auto max-w-4xl px-5 md:px-8">
+            <motion.div {...reveal} className="pane rounded-[28px] p-6 md:p-9">
+              <h2 className="text-2xl">What changed</h2>
+              <dl className="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-[auto_1fr]">
+                {study.results.map((r) => (
+                  <div key={r.metric} className="sm:contents">
+                    <dt className="font-semibold tabular-nums">{r.value}</dt>
+                    <dd className="text-muted-foreground">{r.metric}</dd>
                   </div>
-                  <div className="mt-1 text-sm text-muted-foreground">{r.metric}</div>
-                </div>
-              ))}
+                ))}
+              </dl>
             </motion.div>
           </div>
         </section>
@@ -155,7 +137,7 @@ export default function CaseStudyDetail() {
                 return (
                   <div
                     key={o.label}
-                    className={`flex gap-3 rounded-2xl border p-4 ${
+                    className={`flex gap-3 rounded-[18px] border p-4 ${
                       chosen ? "border-brand/40 bg-brand-weak/40" : "border-hairline bg-surface"
                     }`}
                   >
@@ -196,8 +178,8 @@ export default function CaseStudyDetail() {
                 />
               </a>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-hairline bg-surface p-5">
-                <FlowDiagram nodes={study.diagram!} accent={"var(--brand)"} />
+              <div className="overflow-x-auto pane rounded-[28px] p-5">
+                <FlowDiagram nodes={study.diagram!} />
               </div>
             )}
           </Section>
@@ -208,7 +190,7 @@ export default function CaseStudyDetail() {
           study.sections.map((s) => (
             <Section key={s.heading} title={s.heading} reveal={reveal}>
               {s.paragraphs?.map((p, i) => (
-                <p key={i} className="mt-4 text-[17px] leading-relaxed text-foreground/85 first:mt-0">
+                <p key={i} className="mt-4 text-[17px] max-w-[68ch] leading-relaxed text-foreground/85 first:mt-0">
                   {p}
                 </p>
               ))}
@@ -255,19 +237,19 @@ export default function CaseStudyDetail() {
 
         {/* LESSON */}
         <Section title="What I took away" reveal={reveal}>
-          <div className="rounded-2xl border border-hairline bg-brand-weak/40 p-6 text-lg text-foreground/90">
+          <div className="max-w-[60ch] text-pretty text-xl leading-relaxed">
             {study.lesson}
           </div>
         </Section>
 
         {/* CTA */}
         <section className="relative mt-16">
-          <div className="mx-auto max-w-4xl px-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-hairline bg-surface p-6">
-              <div className="text-foreground/85">{"Want the deeper architecture behind this? Let's talk."}</div>
+          <div className="mx-auto max-w-4xl px-5 md:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 pane rounded-[28px] p-6">
+              <div className="text-foreground/85">{"Want to talk through a system like this?"}</div>
               <a
                 href="/#contact"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-brand-foreground hover:bg-brand/90"
+                className="btn btn-brand"
               >
                 {"Get in touch"}
                 <ArrowRight className="h-4 w-4" />
@@ -282,18 +264,7 @@ export default function CaseStudyDetail() {
         </section>
       </main>
 
-      <footer className="relative mt-24 border-t border-hairline bg-background/80 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
-          <a href="/" className="text-sm text-muted-foreground hover:text-foreground">
-            {"← Bigya Tuladhar"}
-          </a>
-          <div className="text-sm text-muted-foreground">
-            {"© "}
-            {new Date().getFullYear()}
-            {" BIGYA TULADHAR"}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -309,9 +280,9 @@ function Section({
 }) {
   return (
     <section className="relative mt-14">
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="mx-auto max-w-4xl px-5 md:px-8">
         <motion.div {...reveal}>
-          <h2 className="mb-4 font-num text-sm text-brand">{title}</h2>
+          <h2 className="mb-5 text-3xl">{title}</h2>
           {children}
         </motion.div>
       </div>

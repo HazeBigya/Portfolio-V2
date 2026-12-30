@@ -47,6 +47,8 @@ export type CaseStudy = {
   /** Optional long-form body. When present, the detail page renders these as
    * the article instead of the terse problem/decision/architecture blocks. */
   sections?: Section[]
+  /** Optional picture of the product, with a dark version when there is one. */
+  cover?: { light: string; dark?: string; alt: string }
   /** Optional link to a live/interactive demo of this work. */
   demoHref?: string
   demoLabel?: string
@@ -58,7 +60,68 @@ export type CaseStudy = {
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
+    slug: "my-burn-journal",
+    cover: { light: "/burn-journal-light.webp", dark: "/burn-journal-dark.webp", alt: "My Burn Journal summary screen" },
+    title: "A Workout Timer That Keeps Its Own Journal",
+    tagline: "Works signed out, private by default, and nothing counted twice",
+    accent: "#f2a541",
+    duration: "Personal project",
+    role: "Solo: design, build, ship",
+    demoHref: "https://burn-journal.bigya.com.np",
+    demoLabel: "Open My Burn Journal",
+    problem:
+      "I train with intervals and jump rope, and my watch's own interval timer was poor. I wanted a timer I could read from across the room, and afterwards a true record of what I did: workouts, weight and food in one place. It had to work without an account, and once someone signs in, nobody else may ever read or change their data.",
+    options: [
+      { label: "Sign-in required", verdict: "rejected", note: "A timer should start when you do. An account only adds keeping and syncing." },
+      { label: "Signed-out timer, account for the journal", verdict: "chosen", note: "The timer and templates work for anyone. Signing in saves workouts, weight and food." },
+      { label: "Access checks in app code", verdict: "rejected", note: "One forgotten check exposes someone's health data." },
+      { label: "Row-level security on every table", verdict: "chosen", note: "The database itself refuses to return another person's rows." },
+    ],
+    decision:
+      "A static React app on S3 and CloudFront, with Supabase for sign-in and Postgres, and the privacy rule enforced in the database rather than in the interface.",
+    architecture: [],
+    results: [
+      { value: "Every table", metric: "protected by row-level security" },
+      { value: "No account", metric: "needed to run the timer" },
+      { value: "Saved once", metric: "even when the same entry arrives twice" },
+    ],
+    stack: ["React 19", "TypeScript", "Vite", "Tailwind", "Supabase", "PostgreSQL", "S3", "CloudFront", "CloudFormation", "Playwright"],
+    diagram: [
+      { label: "Browser", note: "timer and journal" },
+      { label: "CloudFront + S3", note: "static files" },
+      { label: "Supabase Auth", note: "Google sign-in" },
+      { label: "Postgres", note: "row-level security" },
+    ],
+    sections: [
+      {
+        heading: "The timer",
+        paragraphs: [
+          "The countdown takes the whole screen and the colour of the current phase, so work and rest are readable in a second with sweaty hands and the phone on the floor. Voice and sound cues mean you often do not need to look at all.",
+          "The journal records the time actually spent, pauses included, rather than the time that was planned.",
+        ],
+      },
+      {
+        heading: "Logging food from a chat",
+        paragraphs: [
+          "Typing meals into a form is the part people give up on. So the journal also accepts entries from a chat assistant: you say what you ate, the assistant replies with a small block of data, and you paste it in and check it before saving.",
+          "Every entry carries an id that never changes. If the same entry arrives twice, by one route or by two, it is saved once.",
+        ],
+      },
+      {
+        heading: "Running it",
+        bullets: [
+          { label: "Hosting as code", text: "The bucket, the CloudFront distribution and the security headers are defined in CloudFormation." },
+          { label: "No stored AWS keys", text: "GitHub Actions signs in to AWS with a short-lived token for each deploy, so there is no key to leak." },
+          { label: "Tests before the push", text: "Types, lint, unit tests and Playwright browser tests run on my machine before anything reaches the main branch." },
+        ],
+      },
+    ],
+    lesson:
+      "Decide what must never happen, then put that rule in the lowest layer that can enforce it. Here that is the database, so a mistake in the interface cannot become a privacy problem.",
+  },
+  {
     slug: "ai-booking-assistant",
+    cover: { light: "/ai-booking-assistant.png", alt: "The booking assistant answering a patient" },
     title: "An AI Receptionist That Books Appointments",
     tagline: "A provider-agnostic booking agent, grounded in a real schedule",
     accent: "#35d6a4",
@@ -155,7 +218,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: "Grouping Live Audience Questions With an Agent",
     tagline: "Clustering thousands of event questions on Amazon Bedrock AgentCore",
     accent: "#35d6a4",
-    duration: "Nova Dynamic Media · in progress",
+    duration: "Nova Dynamic Media",
     role: "Sole owner of the AI platform",
     problem:
       "A busy live session generates thousands of audience questions, but most of them are the same handful of concerns asked in different words and different languages. In one real dev session, 7,857 submitted questions carried only 69 distinct meanings. A moderator cannot read all of them live, and simple keyword matching misses paraphrases and cross-language duplicates entirely. The job is to group near-duplicate questions, rank them by how many people asked, let a moderator narrow by topic in plain language, and do all of it reproducibly without ever silently dropping a real question.",
@@ -198,7 +261,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         heading: "Background",
         paragraphs: [
-          "Nova's live events already push real-time questions to moderators. The missing piece was sense-making: when thousands of questions arrive, which concerns actually matter, and how many people share each one. This agent is the answer, and it is the piece I am building now on Amazon Bedrock AgentCore.",
+          "Nova's live events already push real-time questions to moderators. The missing piece was sense-making: when thousands of questions arrive, which concerns actually matter, and how many people share each one. This agent is the answer, and I built it on Amazon Bedrock AgentCore.",
           "The hard part is not clustering in the abstract. It is doing it reproducibly, across languages, on a corpus that is mostly repetition, without ever dropping a genuine attendee question because of a schema quirk or a model hiccup.",
         ],
       },
@@ -540,7 +603,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: "AI Reporting and Summaries for Live Events",
     tagline: "Step Functions aggregation and grounded Bedrock summaries over event data",
     accent: "#35d6a4",
-    duration: "Nova Dynamic Media · in progress",
+    duration: "Nova Dynamic Media",
     role: "Sole owner of the AI platform",
     problem:
       "After an event, organizers want one comprehensive report — attendees, user activity, login history, Q&A, polls, surveys — plus plain-language summaries and insight. That data is spread across several DynamoDB tables and an Athena telemetry store, one of those queries is asynchronous, and the obvious implementation re-fetches every user's profile inside every report branch. It also cannot hang on a long HTTP request while all of that runs.",
@@ -667,7 +730,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "aws-cost-optimization",
-    title: "Cutting AWS Cost 50–60% — While Going Faster",
+    title: "Cutting AWS Cost About 40% While Going Faster",
     tagline: "How I debugged spend and got performance as a bonus",
     accent: "#f59e0b",
     duration: "Nova Dynamic Media",

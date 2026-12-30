@@ -11,6 +11,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - No lint, no test runner configured.
 - Docker: `docker build -t portfolio . && docker run -p 3000:3000 portfolio`.
 
+## Deploy
+
+Pushing to `master` deploys: `.github/workflows/deploy.yml` builds and uploads `build/client` to S3, then clears CloudFront. AWS access is a short-lived OIDC role from `infra/github-deploy.yml` (stack `portfolio-github-deploy`). Repository settings: variables `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `AWS_REGION`, secret `AWS_ROLE_ARN`. The typecheck is not part of it: unused shadcn files in `components/ui` still fail.
+
 ## Architecture
 
 React Router v7 (`@react-router/dev` + `@react-router/serve`) on Vite 6, TypeScript strict, Tailwind v4 via `@tailwindcss/vite`. SSR enabled (`react-router.config.ts: ssr: true`). UI built on Radix primitives + shadcn-style components, animated with framer-motion.
@@ -23,9 +27,12 @@ React Router v7 (`@react-router/dev` + `@react-router/serve`) on Vite 6, TypeScr
 
 `components/`, `hooks/`, and `lib/` live at the **repo root**, NOT under `app/`. Only `app/root.tsx`, `app/routes.ts`, `app/routes/`, and `app/welcome/` are inside `app/`.
 
-- `app/root.tsx` — HTML shell, `Layout`/`App`/`ErrorBoundary` exports, global meta, font links, forces `<html class="dark">`, imports `./app.css`.
-- `app/routes/_index.tsx` — landing page composing portfolio sections (hero, experience timeline, contact).
-- `components/` — page-level pieces (`site-header`, `background-fx`, `experience-timeline`, `ai-orbs`, `contact-actions`, `section-header`, `theme-provider`).
+- `app/root.tsx` — HTML shell, `Layout`/`App`/`ErrorBoundary` exports, global meta, font links, the site is dark only (`<html class="dark">`), imports `./app.css`.
+- `app/routes/_index.tsx` — landing page: opener, creed, load test, live system, question grouping, RAG, video editor, projects, case studies, experience, distance, skills, contact.
+- `components/` — page-level pieces (`site-header`, `site-footer`, `liquid-glass`, `project-card`, `study-row`, `contact-actions`, `flow-diagram`).
+- `components/film/` — the home page sections. `scene.tsx` lazy-loads a scene near the viewport and disposes it when far; `[data-film]` marks the section that drives it. `cuts.tsx` dissolves pinned sections (`.film-tall`): `data-cut` = lies over the end of the previous one, `data-hold` = the next one lies over it. Shared maths in `lib/shot.ts` (its `CUT` must match `--cut` in `app.css`).
+- `scenes/` — one three.js scene per file (`gl.ts` has the shared stage; `chips.ts` draws tool faces from official icons). Client only: always import dynamically. `props.ts` holds one machine per case-study slug, so add one when adding a study. `circuit.ts` lays out the skills board from `data/skill-tree.ts`.
+- `scripts/` — `make-globe.mjs` (land dots), `make-skill-icons.mjs` (official icons → `data/skill-icons.json`), `make-favicon.mjs`.
 - `components/ui/` — shadcn primitives wrapping Radix.
 - `hooks/`, `lib/utils.ts` (`cn()` clsx + tailwind-merge).
 - `app/app.css` — Tailwind v4 source: `@import "tailwindcss"`, `@theme`, `@custom-variant dark`, CSS variable design tokens (oklch). Processed by `@tailwindcss/vite`.

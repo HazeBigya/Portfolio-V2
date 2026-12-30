@@ -148,7 +148,7 @@ const byId = (id: string) => KB.entries.find((e) => e.id === id)!
 const cardCls =
   "rounded-2xl border border-hairline bg-surface p-5"
 const pillCls =
-  "inline-flex items-center gap-1.5 rounded-full bg-brand-weak/60 px-3 py-1 text-xs text-brand ring-1 ring-brand/20"
+  "inline-flex items-center gap-1.5 rounded-full bg-brand-weak/60 px-3 py-1 text-xs text-brand-text ring-1 ring-brand/20"
 
 /* ===========================================================================
  * MODE 1 — AI Q&A GENERATION
@@ -196,7 +196,7 @@ function QAGeneration() {
                 className={cardCls}
               >
                 <div className="flex items-start gap-2">
-                  <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                  <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-brand-text" />
                   <div className="text-sm font-medium text-foreground">{it.question}</div>
                 </div>
                 <div className="mt-3 text-sm text-muted-foreground">{it.answer}</div>
@@ -332,7 +332,7 @@ function RagChatbot() {
 
         {thinking && (
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Bot className="h-4 w-4 text-brand" />
+            <Bot className="h-4 w-4 text-brand-text" />
             <span className="flex gap-1" aria-label="Assistant is thinking">
               {[0, 1, 2].map((i) => (
                 <motion.span
@@ -398,7 +398,7 @@ function Bubble({ role, text, source, streaming }: { role: "user" | "bot"; text:
         }
       >
         {!isUser && (
-          <div className="mb-1 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-brand/80">
+          <div className="mb-1 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-brand-text">
             <Bot className="h-3 w-3" /> assistant
           </div>
         )}
@@ -537,7 +537,7 @@ function AgentResult({ render, reduce }: { render: AgentPreset["render"]; reduce
   if (render === "stat") {
     return (
       <div>
-        <div className="font-num text-3xl font-semibold text-brand">
+        <div className="font-num text-3xl font-semibold text-brand-text">
           {ANALYTICS.totalAttendees.toLocaleString()}
         </div>
         <div className="mt-1 text-sm text-muted-foreground">total registered attendees · peak {ANALYTICS.peakConcurrent.toLocaleString()} concurrent</div>
@@ -592,12 +592,6 @@ const triggerCls =
 export function AIEventCopilot() {
   return (
     <div className="mt-8">
-      <p className="max-w-3xl text-base text-muted-foreground">
-        I build AI copilots for live enterprise events: RAG-grounded Q&amp;A generation, knowledge-base chatbots, and
-        agents that query event data on demand. This is an original, from-scratch recreation of those patterns using
-        fictional data — built to show the capability, not a production system.
-      </p>
-
       <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-surface p-5 md:p-7">
         <Tabs defaultValue="qa" className="gap-6">
           <TabsList className="h-auto flex-wrap gap-1 rounded-full border border-hairline bg-surface-2 p-1">
@@ -626,7 +620,7 @@ export function AIEventCopilot() {
         <span className="text-muted-foreground">Want the architecture behind the real thing?</span>
         <a
           href="#contact"
-          className="font-medium text-brand hover:text-brand/80"
+          className="font-medium text-brand-text hover:text-brand-text"
         >
           Let&apos;s talk →
         </a>

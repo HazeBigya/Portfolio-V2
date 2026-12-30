@@ -1,132 +1,126 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { ThemeToggle } from "./theme-toggle"
+import { useEffect, useState } from "react"
+import { motion } from "framer-motion"
+import { Menu, X } from "lucide-react"
+import { PROFILE } from "../data/cv"
+import { goTo } from "../lib/shot"
+import { LiquidGlass } from "./liquid-glass"
 
-type Item = { href: string; label: string }
-
-const navItems: Item[] = [
-  { href: "/#skills", label: "Skills" },
-  { href: "/#highlight", label: "Highlight" },
-  { href: "/#case-studies", label: "Case Studies" },
+const NAV = [
+  { href: "/#live", label: "Live" },
+  { href: "/#ai", label: "AI" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#case-studies", label: "Case studies" },
   { href: "/#experience", label: "Experience" },
-  { href: "/#education", label: "Education" },
-  { href: "/projects", label: "Projects" },
-  { href: "/#ai-copilot", label: "AI Demo" },
-  { href: "/#resume", label: "Résumé" },
+  { href: "/#skills", label: "Skills" },
   { href: "/#contact", label: "Contact" },
 ]
 
-const hashOf = (href: string) => (href.includes("#") ? "#" + href.split("#")[1] : null)
+const idOf = (href: string) => href.split("#")[1]
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState<string>("")
-  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState("")
 
-  // Scrollspy (hash items only; route links like /case-studies are skipped)
+  // Which section sits in the middle of the screen (home page only).
   useEffect(() => {
-    const ids = navItems.map((n) => hashOf(n.href)?.slice(1)).filter(Boolean) as string[]
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
-
-    if (!("IntersectionObserver" in window) || els.length === 0) return
-
+    const els = NAV.map((n) => document.getElementById(idOf(n.href))).filter(Boolean) as HTMLElement[]
+    if (els.length === 0) return
     const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive("#" + e.target.id)
-        })
-      },
-      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5, 1] },
+      (entries) =>
+        [...entries].sort((a, b) => Number(a.isIntersecting) - Number(b.isIntersecting)).forEach((e) => {
+          const id = e.target.id
+          setActive((now) => (e.isIntersecting ? id : now === id ? "" : now))
+        }),
+      { rootMargin: "-45% 0px -50% 0px" },
     )
     els.forEach((el) => obs.observe(el))
     return () => obs.disconnect()
   }, [])
 
-  // Scroll-driven blur
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open])
 
-  const NavLinks = useMemo(
-    () =>
-      navItems.map((l) => {
-        const hash = hashOf(l.href)
-        const isActive = hash ? (active ? active === hash : hash === "#skills") : false
-        return (
-          <a
-            key={l.href}
-            href={l.href}
-            aria-current={isActive ? "page" : undefined}
-            className={`text-sm transition ${isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={(e) => {
-              setOpen(false)
-              // Same-page hash links: scroll smoothly instead of letting the
-              // router treat "/#id" as a navigation (which caused a flash).
-              if (hash) {
-                const el = document.getElementById(hash.slice(1))
-                if (el) {
-                  e.preventDefault()
-                  el.scrollIntoView({ behavior: "smooth", block: "start" })
-                  history.replaceState(null, "", hash)
-                  setActive(hash)
-                }
-              }
-            }}
-          >
-            {l.label}
-          </a>
-        )
-      }),
-    [active],
-  )
+  function go(e: React.MouseEvent, href: string) {
+    setOpen(false)
+    const id = idOf(href)
+    if (!document.getElementById(id)) return
+    e.preventDefault()
+    goTo(id)
+    history.replaceState(null, "", "#" + id)
+  }
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled
-          ? "border-hairline bg-background/80 backdrop-blur"
-          : "border-transparent bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="#" className="group inline-flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-          <span className="text-sm font-semibold tracking-tight text-foreground">Bigya Tuladhar</span>
-        </a>
+    <header className="fixed inset-x-0 top-3 z-50 px-3 md:top-5">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <LiquidGlass radius={28} className="mx-auto max-w-4xl">
+        <div className="flex h-14 items-center justify-between gap-4 pl-3 pr-2.5">
+          <a href="/" className="logo flex items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-tight">
+            <img src="/favicon.svg" width={30} height={30} alt="" className="h-[30px] w-[30px]" />
+            Bigya Tuladhar
+          </a>
 
-        <nav className="hidden items-center gap-6 md:flex">{NavLinks}</nav>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            className="inline-flex items-center justify-center rounded-full border border-hairline bg-surface p-2 text-foreground md:hidden"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            <span className="sr-only">{open ? "Close" : "Open"} menu</span>
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
-              <path
-                d={open ? "M6 18L18 6M6 6l12 12" : "M3 6h18M3 12h18M3 18h18"}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {open && (
-        <div className="border-t border-hairline bg-background/95 md:hidden">
-          <nav className="mx-auto max-w-6xl px-6 py-3">
-            <div className="flex flex-col gap-3">{NavLinks}</div>
+          <nav aria-label="Main" className="hidden items-center md:flex">
+            {NAV.map((l) => {
+              const on = active === idOf(l.href)
+              return (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={(e) => go(e, l.href)}
+                  aria-current={on ? "location" : undefined}
+                  className={`relative rounded-full px-3 py-2 text-sm transition-colors ${
+                    on ? "text-foreground" : "text-foreground/75 hover:text-foreground"
+                  }`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="nav-thumb"
+                      className="glass-thumb absolute inset-0 rounded-full"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative">{l.label}</span>
+                </a>
+              )
+            })}
           </nav>
+
+          <div className="flex items-center gap-1">
+            <a href={PROFILE.resumeUrl} className="btn btn-brand !min-h-9 !px-4 text-sm">CV</a>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="grid h-11 w-11 place-items-center rounded-full md:hidden"
+            >
+              {open ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Menu className="h-5 w-5" strokeWidth={1.75} />}
+            </button>
+          </div>
         </div>
-      )}
+
+        {open && (
+          <nav id="mobile-menu" aria-label="Main" className="mx-2 mb-2 rounded-[20px] bg-popover/85 p-2 md:hidden">
+            {NAV.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={(e) => go(e, l.href)}
+                className="block rounded-2xl px-3 py-3 text-lg font-medium active:bg-foreground/5"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+        )}
+      </LiquidGlass>
     </header>
   )
 }

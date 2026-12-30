@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Role that lets GitHub Actions deploy the portfolio, from the master branch of one repository only.
+
+Parameters:
+  Subject:
+    Type: String
+    Default: repo:HazeBigya/Portfolio-V2:ref:refs/heads/master
+    Description: >-
+      The exact "sub" claim GitHub sends. If the repository moves to immutable subjects, read the new prefix with
+      gh api repos/HazeBigya/Portfolio-V2/actions/oidc/customization/sub
+  BucketName:
+    Type: String
+    Default: bigya.com.np
+  DistributionId:
+    Type: String
+    Default: E2L9JUDXV8XN4W
+
+Resources:
+  # The GitHub sign-in provider already exists in the account and is shared with other projects.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: GitHub Actions - deploy the portfolio
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref Subject
+      Policies:
+        - PolicyName: deploy-site
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ListSiteBucket
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}
+              - Sid: WriteSiteObjects
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/*
+              - Sid: ClearSiteCache
+                Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}
+
+Outputs:
+  RoleArn:
+    Description: Store this as the AWS_ROLE_ARN secret of the repository.
+    Value: !GetAtt DeployRole.Arn
