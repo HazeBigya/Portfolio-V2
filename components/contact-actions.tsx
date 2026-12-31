@@ -5,12 +5,10 @@ import { Check, Copy } from "lucide-react"
 
 export function ContactActions({
   email,
-  phone,
   linkedinUrl,
   githubUrl,
 }: {
   email: string
-  phone: string
   linkedinUrl: string
   githubUrl: string
 }) {
@@ -36,7 +34,6 @@ export function ContactActions({
         </button>
       </div>
       <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-lg">
-        <a href={`tel:${phone.replace(/\s/g, "")}`} className="link">{phone}</a>
         <a href={linkedinUrl} target="_blank" rel="noreferrer" className="link">LinkedIn</a>
         <a href={githubUrl} target="_blank" rel="noreferrer" className="link">GitHub</a>
       </p>

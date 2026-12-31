@@ -41,16 +41,16 @@ export function meta() {
   ];
 }
 
-/* The jobs that get a frame of film each, and the picture on it. */
-const FRAMES: Record<string, string> = {
+/* The jobs that get a frame of film each, and the picture on it if there is a real one. */
+const FRAMES: Record<string, string | undefined> = {
   "Memories Labs": "/memories-home.webp",
   "Nova Dynamic Media": "/nova-dynamic-media-dashboard.webp",
   "Tissha Cosmetics": "/tissha-homepage.png",
-  "Swivt Technologies": "/crystal-academy-ui.webp",
+  "Swivt Technologies": undefined,
   "Upaya Business Solutions": "/ubs-portal.webp",
 };
-const main = EXPERIENCE.filter((e) => FRAMES[e.company]).map((e) => ({ ...e, img: FRAMES[e.company] }));
-const others = EXPERIENCE.filter((e) => !FRAMES[e.company]);
+const main = EXPERIENCE.filter((e) => e.company in FRAMES).map((e) => ({ ...e, img: FRAMES[e.company] }));
+const others = EXPERIENCE.filter((e) => !(e.company in FRAMES));
 const studies = CASE_STUDIES.map(({ slug, title, tagline }) => ({ slug, title, tagline }));
 
 export default function HomePage() {
@@ -76,8 +76,8 @@ export default function HomePage() {
 
         <section id="contact" className="film-pad flex min-h-[92dvh] flex-col items-center justify-center text-center">
           <h2 className="film-title !text-[clamp(2.4rem,6.6vw,6rem)]">Your turn</h2>
-          <p className="film-text mt-5 max-w-[46ch]">Tell me what you are building, when you need it, and what good looks like. I reply within 24 to 48 hours.</p>
-          <ContactActions email={PROFILE.email} phone={PROFILE.phone} linkedinUrl={PROFILE.linkedinUrl} githubUrl={PROFILE.githubUrl} />
+          <p className="film-text mt-5 max-w-[46ch]">Open to consulting and interesting conversations. Tell me what you are working on. I reply within 24 to 48 hours.</p>
+          <ContactActions email={PROFILE.email} linkedinUrl={PROFILE.linkedinUrl} githubUrl={PROFILE.githubUrl} />
           <a href={PROFILE.resumeUrl} download className="btn btn-brand mt-9">Download my CV</a>
         </section>
       </main>

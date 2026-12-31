@@ -1,6 +1,8 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { PROFILE } from "../../data/cv"
+import { goTo } from "../../lib/shot"
 import { Scene } from "./scene"
 
 const load = () => import("../../scenes/tunnel")
@@ -19,7 +21,7 @@ export function Opener() {
   const [beat, setBeat] = useState(0)
   const [year, setYear] = useState(2018)
   return (
-    <section data-film data-hold id="top" className="film-tall [--film:560vh] motion-reduce:h-auto">
+    <section data-film data-hold id="top" className="film-tall [--film:380vh] motion-reduce:h-auto">
       <div className="film-stage motion-reduce:h-auto">
         <Scene load={load} state={state} skipWhenStill onEmit={(n, v) => (n === "beat" ? setBeat(+v) : setYear(+v))} className="film-fill" />
         <div className="film-scrim" />
@@ -30,6 +32,22 @@ export function Opener() {
               <div key={title} data-on={i === beat}>
                 <H className="film-title">{title}</H>
                 <p className="film-text mt-5">{text}</p>
+                {i === 0 && (
+                  <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-lg">
+                    <a
+                      href="#experience"
+                      className="btn btn-brand"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        goTo("experience")
+                        history.replaceState(null, "", "#experience")
+                      }}
+                    >
+                      See my experience
+                    </a>
+                    <a href={PROFILE.resumeUrl} download className="link">Download CV</a>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -44,7 +62,7 @@ export function Opener() {
 export function Creed({ text }: { text: string }) {
   const words = text.split(" ")
   return (
-    <section data-cut data-hold className="film-tall creed [--film:310vh]">
+    <section data-cut data-hold className="film-tall creed [--film:280vh]">
       <div className="film-stage">
         <p>
           {words.map((w, i) => (

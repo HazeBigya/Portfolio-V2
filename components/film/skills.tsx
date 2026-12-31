@@ -20,7 +20,7 @@ export function Skills() {
     wake(root.current)
   }
   return (
-    <section ref={root} data-film data-cut id="skills" className="film-tall [--film:800vh]">
+    <section ref={root} data-film data-cut id="skills" className="film-tall [--film:450vh]">
       <div className="film-stage">
         <Scene load={load} state={state} onEmit={(n, v) => (n === "beat" ? setBeat(+v) : setPick(String(v)))} className="film-fill" />
         <div className={`film-scrim ${beat === LAST ? "film-scrim-low" : ""}`} />

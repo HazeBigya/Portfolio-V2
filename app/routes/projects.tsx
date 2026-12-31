@@ -9,7 +9,7 @@ export function meta() {
   return seo({
     title: "Projects | Bigya Tuladhar",
     description:
-      "Selected projects by Bigya Tuladhar: livestreaming platforms, AI analytics dashboards, e-commerce, CMS, and booking systems built end to end.",
+      "Selected projects by Bigya Tuladhar: live streaming, AI, e-commerce, logistics and booking systems, built end to end.",
     path: "/projects",
   });
 }

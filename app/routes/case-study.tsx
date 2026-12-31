@@ -159,29 +159,11 @@ export default function CaseStudyDetail() {
           </Section>
         )}
 
-        {/* ARCHITECTURE DIAGRAM — real image if provided, else node-flow */}
-        {(study.diagramImage || study.diagram) && (
+        {study.diagram && (
           <Section title="Architecture at a glance" reveal={reveal}>
-            {study.diagramImage ? (
-              <a
-                href={study.diagramImage}
-                target="_blank"
-                rel="noreferrer"
-                className="block overflow-hidden rounded-2xl border border-hairline bg-white"
-              >
-                <img
-                  src={study.diagramImage}
-                  alt={`${study.title} — architecture diagram`}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full"
-                />
-              </a>
-            ) : (
-              <div className="overflow-x-auto pane rounded-[28px] p-5">
-                <FlowDiagram nodes={study.diagram!} />
-              </div>
-            )}
+            <div className="overflow-x-auto pane rounded-[28px] p-5">
+              <FlowDiagram nodes={study.diagram} />
+            </div>
           </Section>
         )}
 

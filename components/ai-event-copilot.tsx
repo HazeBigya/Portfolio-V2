@@ -619,7 +619,7 @@ export function AIEventCopilot() {
       <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Want the architecture behind the real thing?</span>
         <a
-          href="#contact"
+          href="/#contact"
           className="font-medium text-brand-text hover:text-brand-text"
         >
           Let&apos;s talk →

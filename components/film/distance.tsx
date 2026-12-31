@@ -78,7 +78,7 @@ export function Distance() {
 
   const d = km(at)
   return (
-    <section ref={root} data-film data-hold id="anywhere" className="film-tall [--film:240vh]">
+    <section ref={root} data-film data-hold id="anywhere" className="film-tall [--film:180vh]">
       <div className="film-stage">
         <Scene load={load} state={state} className="film-fill" />
         <div className="film-scrim" />

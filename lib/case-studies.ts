@@ -54,8 +54,6 @@ export type CaseStudy = {
   demoLabel?: string
   /** Optional architecture flow diagram (rendered as a node→node flow). */
   diagram?: DiagramNode[]
-  /** Optional real architecture image (takes precedence over `diagram`). */
-  diagramImage?: string
 }
 
 export const CASE_STUDIES: CaseStudy[] = [
@@ -229,7 +227,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Amazon Nova 2 embeddings", verdict: "chosen", note: "Embeds across languages directly, so a Chinese and English version of one question land close without a translation crutch." },
     ],
     decision:
-      "A LangGraph pipeline on Amazon Bedrock AgentCore with a deterministic middle and only its two ends model-driven, both failing open. Questions are normalized, translated to a common language for a shared representative, embedded with Nova 2, then clustered under complete linkage against a similarity floor measured on a hand-labeled set. Infrastructure is provisioned in Terraform.",
+      "A LangGraph pipeline on Amazon Bedrock AgentCore with a deterministic middle and only its two ends model-driven, both failing open. Questions are normalized, translated to a common language for a shared representative, embedded with Nova 2, then clustered under complete linkage against a similarity floor measured on a hand-labeled set. AWS Step Functions leads the run from stage to stage. Infrastructure is provisioned in Terraform.",
     architecture: [
       "Read one session's questions from the platform table. The agent is scoped to a single event and session and is strictly read-only; it can never write the platform's data.",
       "Normalize in code: strip HTML, drop moderator-rejected, blank, or identity-less records. Filtering runs in Python, not as a database filter, so legacy records written before the schema settled are not silently discarded.",
@@ -246,7 +244,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { value: "~90s", metric: "warm run on a 69-text session (down from ~16 min cold, unpooled)" },
       { value: "Read-only", metric: "the agent never writes the platform's data" },
     ],
-    stack: ["Bedrock AgentCore", "LangGraph", "Amazon Nova 2", "DynamoDB", "Terraform", "Python"],
+    stack: ["Bedrock AgentCore", "Step Functions", "LangGraph", "Amazon Nova 2", "DynamoDB", "Terraform", "Python"],
     diagram: [
       { label: "Load", note: "scoped, read-only" },
       { label: "Normalize", note: "strip + filter" },
@@ -311,7 +309,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     results: [
       { value: "50+", metric: "enterprise live events delivered on AppSync" },
       { value: "High-concurrency", metric: "absorbed peak spikes — thousands voting & asking at once" },
-      { value: "Zero dropped messages", metric: "reconnects read true state straight from DynamoDB" },
+      { value: "Right after a drop", metric: "phones that reconnect fetch the current state from DynamoDB" },
       { value: "In-sync", metric: "slides, captions & engagement locked to the IVS low-latency stream" },
       { value: "Faster shipping", metric: "built-in resolvers + validation cut backend boilerplate" },
       { value: "Faster sync", metric: "live updates land in fractions of a second" },
@@ -324,7 +322,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Subscription fan-out", note: "filtered by eventId" },
       { label: "Audience devices", note: "live update" },
     ],
-    diagramImage: "/arch-appsync.webp",
     lesson:
       "Pick the abstraction that matches your domain. MQTT shines for devices; interactive event UX maps far more cleanly onto GraphQL — subscriptions for delivery plus DynamoDB-backed queries for state kills the live-stream-vs-database race condition and cuts backend boilerplate.",
     sections: [
@@ -432,19 +429,18 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Metrics agent: a Bedrock Agent with an OpenAPI schema over our analytics endpoints — asks like 'unique users from Japan in the last hour?' get parsed, the right Lambda invoked, and a conversational answer returned.",
     ],
     results: [
-      { value: "Zero", metric: "hallucinations — answers strictly grounded in the data lake" },
+      { value: "Cited", metric: "answers cite the event's own files" },
       { value: "Hours → instant", metric: "post-event reporting automated into a conversational assistant" },
       { value: "Plain-language", metric: "moderators query live metrics without writing reports" },
     ],
     stack: ["AWS Bedrock", "Knowledge Bases", "Bedrock Agents", "Claude", "Kinesis Firehose", "S3", "Lambda", "RAG"],
     diagram: [
       { label: "Event assets", note: "S3 data lake" },
-      { label: "Bedrock KB", note: "OpenSearch vector index" },
+      { label: "Bedrock KB", note: "S3 Vectors index" },
       { label: "RetrieveAndGenerate", note: "top-k + metadata filter" },
       { label: "Claude + Guardrails", note: "grounded, compliant" },
       { label: "Cited answer", note: "to moderator / audience" },
     ],
-    diagramImage: "/arch-rag.webp",
     lesson:
       "For enterprise AI, trust is the product. Managed RAG (Bedrock Knowledge Bases) grounded every answer in the event's own data, and Agents made it actionable — far more valuable than a bigger ungrounded model.",
     sections: [
@@ -472,8 +468,8 @@ export const CASE_STUDIES: CaseStudy[] = [
           "We chose the Bedrock ecosystem to build a fully serverless, managed AI layer — solving these problems without provisioning heavy vector-database infrastructure or hand-writing chunking and embedding pipelines.",
         ],
         bullets: [
-          { label: "Amazon Bedrock", text: "Instant, secure access to foundation models like Claude, with data privacy guaranteed — our event data never trains public models." },
-          { label: "Knowledge Bases for Bedrock", text: "Handled the entire RAG flow — parsing, chunking and embedding raw S3 event assets into a vector store to ground the AI in absolute truth." },
+          { label: "Amazon Bedrock", text: "Instant, secure access to foundation models like Claude, and our event data never trains public models." },
+          { label: "Knowledge Bases for Bedrock", text: "Handled the entire RAG flow — parsing, chunking and embedding raw S3 event assets into a vector store to ground the AI in what the event really contained." },
           { label: "Bedrock Agents", text: "Gave the AI actionable capability — calling backend APIs and answering operational questions in plain language, not just chatting." },
         ],
       },
@@ -489,7 +485,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           },
           {
             label: "Managed RAG index",
-            text: "Each S3 prefix is wired to a Bedrock Knowledge Base backed by an OpenSearch Serverless vector index. New objects trigger an incremental ingestion job that chunks documents (fixed-size with overlap), embeds them with a Titan/Cohere embeddings model, and stores the vectors alongside event-scoped metadata — so a retrieval can never cross event boundaries.",
+            text: "Each S3 prefix is wired to a Bedrock Knowledge Base backed by an S3 Vectors index. New objects trigger an incremental ingestion job that chunks documents hierarchically (small pieces for matching, their larger parents for context), embeds them with a Titan/Cohere embeddings model, and stores the vectors alongside event-scoped metadata — so a retrieval can never cross event boundaries.",
           },
           {
             label: "Retrieval-augmented chat path",
@@ -508,7 +504,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         heading: "The outcome",
         bullets: [
-          { label: "Zero hallucinations", text: "Strictly grounding Claude's prompts in the vector data lake gave accurate, context-specific answers with full reliability." },
+          { label: "Answers with sources", text: "Claude is given only the pieces retrieved for that event, and each answer cites the files it came from, so a moderator can check it." },
           { label: "Less operational overhead", text: "Moderators moved from manual data tracking to a unified dashboard where the AI grouped, summarized and answered audience queries automatically." },
           { label: "Instant insights", text: "Post-event reporting that used to take hours or days became an instant, conversational assistant for both audiences and clients." },
         ],
@@ -652,7 +648,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     options: [
       { label: "API Gateway WebSockets + DynamoDB", verdict: "rejected", note: "500 conn/sec wall drops simultaneous joiners with 429s; dirty disconnects leave ghost users for up to 10 min; high WCU cost for high-frequency writes." },
       { label: "Traditional Redis for the live cache", verdict: "rejected", note: "Costlier and not serverless; Valkey gives the same in-memory model with better price/performance for this workload." },
-      { label: "Stateless AppSync mutations + Valkey sorted set", verdict: "chosen", note: "Stateless HTTPS heartbeats bypass the connection wall; a self-cleaning Valkey sorted set ages out ghosts; WebSockets kept only where they belong — the dashboard." },
+      { label: "Stateless AppSync mutations + Valkey sorted set", verdict: "chosen", note: "Stateless HTTPS heartbeats bypass the connection wall; a self-cleaning Valkey sorted set ages out ghosts; the live count reaches the dashboard over one WebSocket each." },
     ],
     decision:
       "Built a stateless 'Pulse' telemetry pipeline. Viewers send a lightweight GraphQL mutation heartbeat every 30s over standard HTTPS (no persistent connection), a Lambda records presence in a Valkey in-memory sorted set keyed by timestamp, and the few moderators get the live count over a single reliable AppSync WebSocket subscription. Historical telemetry streams to S3 via Kinesis Firehose for post-event analytics.",
@@ -663,7 +659,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "History: raw telemetry streams to S3 via Kinesis Firehose for post-event reporting.",
     ],
     results: [
-      { value: "10k req/s", metric: "stateless ingestion — 3,000 simultaneous joins, zero throttling" },
+      { value: "~10,000 a second", metric: "check-ins accepted by default, against 500 new connections" },
       { value: "10 min → 60s", metric: "max presence inaccuracy as ghost users age out" },
       { value: "Memory, not WCU", metric: "heartbeats hit Valkey, not a transactional DB — major cost cut" },
     ],
@@ -675,7 +671,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Valkey sorted set", note: "last-60s actives" },
       { label: "Dashboard", note: "WebSocket subscription" },
     ],
-    diagramImage: "/arch-valkey.webp",
     lesson:
       "WebSockets are magnificent for pushing data down to a select group of clients (a moderator dashboard, live chat). But stateless HTTP heartbeats are the industry standard for ingesting high-concurrency presence telemetry — and pairing them with an in-memory Valkey sorted set creates a resilient, self-cleaning, low-cost system.",
     sections: [
@@ -706,7 +701,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         ],
         bullets: [
           { label: "Stateless HTTP heartbeats", text: "The video player runs a background timer; every 30 seconds it sends a lightweight sendHeartbeat GraphQL mutation over standard HTTPS." },
-          { label: "Infinite-scale ingestion", text: "HTTPS mutations are stateless — they open, deliver, and close — so they bypass the 500/sec WebSocket wall entirely and let AWS absorb thousands of requests per second out of the box." },
+          { label: "Ingestion with headroom", text: "HTTPS mutations are stateless — they open, deliver, and close — so they bypass the 500/sec WebSocket wall entirely and let AWS absorb thousands of requests per second out of the box." },
           { label: "Self-cleaning state engine (Valkey)", text: "Each heartbeat triggers a Lambda that runs ZADD on a Valkey sorted set: key event:{eventId}:live_users, score = current timestamp, member = userId (from the AppSync authorizer context)." },
           { label: "Hybrid delivery", text: "WebSockets stay where they earn their keep — the dashboard. The handful of moderators open one reliable AppSync WebSocket subscription; a background service periodically queries Valkey for users active in the last 60s and pushes the unified count." },
         ],
@@ -721,7 +716,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         heading: "The impact",
         bullets: [
-          { label: "Zero throttling, infinite scale", text: "Routing check-ins through stateless AppSync mutations unlocked a default ~10,000 req/sec tier — 3,000 users can hit 'Join' in the same millisecond with no errors and no custom quota increase." },
+          { label: "Room for about 10,000 check-ins a second", text: "Routing check-ins through stateless AppSync mutations unlocked a default ~10,000 req/sec tier — 3,000 users can hit 'Join' in the same millisecond with no errors and no custom quota increase." },
           { label: "Ghost users eliminated", text: "A deliberate 60-second grace window lets heartbeats lapse naturally; Valkey's sorted set ages absent users out on the next cycle. Max inaccuracy dropped from a 10-minute delay to a tight, predictable 60-second ceiling." },
           { label: "Drastic cost optimization", text: "High-frequency writes moved from expensive transactional WCUs to ultra-low-latency, low-cost memory, with history streamed to S3 — real-time presence at a fraction of the cost." },
         ],

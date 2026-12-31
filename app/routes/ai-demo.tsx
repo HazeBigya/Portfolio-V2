@@ -42,7 +42,7 @@ export default function AIDemoPage() {
       <main id="main" className="relative">
         <section className="relative pt-28 md:pt-36">
           <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <a href="/#ai-copilot" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <a href="/#rag" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" />
               {"Back to portfolio"}
             </a>

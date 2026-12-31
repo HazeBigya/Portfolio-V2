@@ -2,7 +2,7 @@ import * as T from "three"
 import { clamp, lerp, progress, stage, type Mount } from "./gl"
 
 /* A career as a strip of film, wound in a spiral. Scrolling winds it on. */
-export type StripState = { frames: { img: string; title: string; years: string }[] }
+export type StripState = { frames: { img?: string; title: string; years: string }[] }
 const R = 4.3
 const STEP = 0.98
 const DROP = 0.92
@@ -93,7 +93,7 @@ const strip: Mount<StripState> = (p) => {
       g.wake()
     }
     paint()
-    loader.load(f.img, (t) => paint(t.image as HTMLImageElement))
+    if (f.img) loader.load(f.img, (t) => paint(t.image as HTMLImageElement))
     const m = new T.MeshBasicMaterial({ map, side: T.DoubleSide })
     reel.add(new T.Mesh(piece(i * STEP - STEP * 0.465, i * STEP + STEP * 0.465, -TALL / 2, TALL / 2, R + 0.012), m))
     return m

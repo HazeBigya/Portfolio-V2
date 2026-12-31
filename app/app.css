@@ -512,7 +512,7 @@
 
   /* ---- projects on a turning drum ---- */
   .reel {
-    --film: 470vh;
+    --film: 300vh;
   }
   .reel .film-stage {
     display: block;
@@ -619,7 +619,7 @@
   }
   .studies-list li {
     display: flex;
-    min-height: 58vh;
+    min-height: 32vh;
     flex-direction: column;
     justify-content: center;
     opacity: 0.3;
@@ -673,7 +673,7 @@
       padding: 3rem 1.25rem 12vh;
     }
     .studies-list li {
-      min-height: 44vh;
+      min-height: 32vh;
     }
   }
 
@@ -705,7 +705,7 @@
       width: 100%;
     }
     .career-words article {
-      max-height: 46dvh;
+      max-height: 53dvh;
     }
     .film-scrim {
       background: linear-gradient(transparent 30%, rgb(11 9 8 / 0.96) 58%);

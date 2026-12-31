@@ -35,12 +35,12 @@ function Role({ it, big = false }: { it: ExperienceItem; big?: boolean }) {
   )
 }
 
-export function Career({ main, others }: { main: (ExperienceItem & { img: string })[]; others: ExperienceItem[] }) {
+export function Career({ main, others }: { main: (ExperienceItem & { img?: string })[]; others: ExperienceItem[] }) {
   const state = useRef<StripState>({ frames: main.map((m) => ({ img: m.img, title: m.company, years: years(m.period) })) })
   const [frame, setFrame] = useState(0)
   return (
     <>
-      <section data-film id="experience" className="film-tall" style={{ "--film": `${main.length * 95}vh` } as React.CSSProperties}>
+      <section data-film id="experience" className="film-tall" style={{ "--film": `${main.length * 60}vh` } as React.CSSProperties}>
         <div className="film-stage">
           <Scene load={load} state={state} onEmit={(_, v) => setFrame(+v)} className="film-fill" />
           <div className="film-scrim film-scrim-side" />
@@ -52,6 +52,7 @@ export function Career({ main, others }: { main: (ExperienceItem & { img: string
                 <p className="mt-1 text-brand-text">
                   {it.href ? <a href={it.href} target="_blank" rel="noreferrer" className="link">{it.company}</a> : it.company}, {it.period.replace(" · ", ", ").replace(" – ", " to ")}
                 </p>
+                {it.note && <p className="mt-1 text-foreground/75">{it.note}</p>}
                 <Role it={it} big />
               </article>
             ))}

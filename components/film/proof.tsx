@@ -59,8 +59,8 @@ export function LoadTest() {
           <h2 className="film-title">{people.toLocaleString("en")} people join in the same second</h2>
           <p className="film-text mt-5">
             {mine
-              ? "For Nova I took the open connections away. Each viewer sends one small GraphQL check-in through AppSync every 30 seconds, and Valkey counts them in memory. Nobody waits at the door, with room for 10,000 requests a second."
-              : "The usual design holds a connection open for every viewer, and the gateway accepts about 500 new ones a second. A live event starts for everyone at once, so the rest see an error at the worst possible moment."}
+              ? "For Nova I stopped counting viewers by their open connections. Each one sends a small check-in every 30 seconds, and Valkey counts them in memory. Polls and slides still travel over AppSync's live connection."
+              : "The usual design counts viewers by holding a connection open for each one, and the gateway accepts about 500 new ones a second. A live event starts for everyone at once, so the rest see an error at the worst possible moment."}
           </p>
           <label className="mt-6 block text-lg">
             {people.toLocaleString("en")} joining at once
@@ -82,7 +82,7 @@ export function LoadTest() {
             <button type="button" aria-pressed={mine} onClick={() => choose(true)} className="choice">The way I built it</button>
             <a href="/case-studies/live-telemetry-valkey" className="link ml-2">Read how</a>
           </div>
-          <p className="mt-4 text-foreground/75">A simulation. The real events had 200 to 3,000 viewers at once.</p>
+          <p className="mt-4 text-foreground/75">A simulation. Most events had a few hundred viewers. The largest had 3,000.</p>
         </div>
         <dl className="film-tally">
           <div><dd>{inside.toLocaleString("en")}</dd><dt>got in</dt></div>
@@ -125,7 +125,7 @@ export function LiveSystem() {
   const state = useRef({})
   const [beat, setBeat] = useState(0)
   return (
-    <section data-film data-cut data-hold id="system" className="film-tall [--film:660vh]">
+    <section data-film data-cut data-hold id="system" className="film-tall [--film:420vh]">
       <div className="film-stage">
         <Scene load={loadSystem} state={state} onEmit={(_, v) => setBeat(+v)} className="film-fill" />
         <div className="film-scrim" />
@@ -163,7 +163,7 @@ export function Meaning() {
       data-cut
       data-hold
       id="ai"
-      className="film-tall [--film:600vh]"
+      className="film-tall [--film:400vh]"
       onPointerMove={(e) => tip.current && (tip.current.style.transform = `translate(${Math.min(e.clientX + 18, innerWidth - 270)}px, ${e.clientY + 14}px)`)}
     >
       <div className="film-stage">
@@ -172,7 +172,7 @@ export function Meaning() {
         <div className="film-words">
           <div className="beats">
             <div data-on={beat === 0}>
-              <h2 className="film-title">7,857 questions from one session</h2>
+              <h2 className="film-title">7,857 questions from one development session</h2>
               <p className="film-text mt-5">Each point is one of them. No moderator can read that while people wait for answers. So I built an agent that does, on Amazon Bedrock AgentCore, with Step Functions leading it through every stage.</p>
             </div>
             <div data-on={beat === 1}>
@@ -213,7 +213,7 @@ export function Answer() {
   const state = useRef({})
   const [beat, setBeat] = useState(0)
   return (
-    <section data-film data-cut id="rag" className="film-tall [--film:520vh]">
+    <section data-film data-cut id="rag" className="film-tall [--film:340vh]">
       <div className="film-stage">
         <Scene load={loadAnswer} state={state} onEmit={(_, v) => setBeat(+v)} className="film-fill" />
         <div className="film-scrim" />
