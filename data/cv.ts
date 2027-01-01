@@ -70,7 +70,7 @@ export const META = {
   title:
     "Bigya Tuladhar | Senior Engineer: Full Stack, AWS and AI",
   description:
-    "Senior engineer with 8+ years across the full stack. I build live event platforms, AI agents and RAG systems, video and design editors, and the AWS infrastructure under them.",
+    "Senior engineer. I build live event platforms, AI agents and RAG, video editors, and the AWS infrastructure under them.",
   knowsAbout: [
     "Agentic Workflows",
     "RAG",

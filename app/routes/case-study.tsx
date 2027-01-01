@@ -5,7 +5,7 @@ import { SiteHeader } from "../../components/site-header";
 import { SiteFooter } from "../../components/site-footer";
 import { FlowDiagram } from "../../components/flow-diagram";
 import { getCaseStudy } from "../../lib/case-studies";
-import { seo, SITE_URL, SITE_NAME } from "../../lib/seo";
+import { seo, DEFAULT_OG, SITE_URL, SITE_NAME } from "../../lib/seo";
 
 export function meta({ params }: { params: { slug?: string } }) {
   const study = getCaseStudy(params.slug);
@@ -29,7 +29,7 @@ export function meta({ params }: { params: { slug?: string } }) {
         author: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
         publisher: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
         mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${path}` },
-        image: `${SITE_URL}/og.png`,
+        image: DEFAULT_OG,
         inLanguage: "en",
         articleSection: "Case Study",
         keywords: study.stack.join(", "),

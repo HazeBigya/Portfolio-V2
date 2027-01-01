@@ -1,6 +1,7 @@
 export const SITE_URL = "https://bigya.com.np"
 export const SITE_NAME = "Bigya Tuladhar"
-const DEFAULT_OG = `${SITE_URL}/og.png`
+/* Drawn by scripts/og.html. Give it a new name when it changes: social sites cache by address. */
+export const DEFAULT_OG = `${SITE_URL}/share.png`
 
 /* Build a full SEO meta descriptor list for a React Router `meta` export:
  * title, description, canonical link, Open Graph + Twitter cards. */
@@ -28,6 +29,9 @@ export function seo({
     { property: "og:description", content: description },
     { property: "og:url", content: url },
     { property: "og:image", content: image },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Built for the thousandth person, too. Bigya Tuladhar, senior engineer." },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
